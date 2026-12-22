@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Environmental Time Capsule</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Environmental Time Capsule</h1>
+      <span id="conn-pill" class="pill pill-offline" role="status" aria-live="polite">
+        <span class="dot"></span><span id="conn-text">Offline</span>
+      </span>
+    </div>
+    <div class="actions">
+      <label class="switch" for="sim-toggle">
+        <input type="checkbox" id="sim-toggle">
+        <span class="track" aria-hidden="true"></span>
+        <span class="switch-label">Simulate Data</span>
+      </label>
+      <a class="btn btn-ghost" href="/api/export" download="environment_log.csv">Export CSV</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="metrics" aria-label="Live readings">
+      <article class="card metric metric-warm">
+        <h2>Temperature</h2>
+        <p class="value"><span id="m-temp">--</span><span class="unit">°C</span></p>
+      </article>
+      <article class="card metric metric-teal">
+        <h2>Humidity</h2>
+        <p class="value"><span id="m-hum">--</span><span class="unit">%</span></p>
+      </article>
+      <article class="card metric metric-warm">
+        <h2>Light</h2>
+        <p class="value"><span id="m-light">--</span><span class="unit" id="m-light-pct"></span></p>
+      </article>
+      <article class="card metric metric-teal">
+        <h2>Sound</h2>
+        <p class="value"><span id="m-sound">--</span><span class="unit">%</span></p>
+      </article>
+    </section>
+    <p class="updated" id="updated">Waiting for data…</p>
+
+    <section class="card capsule" aria-labelledby="capsule-title">
+      <h2 id="capsule-title" class="section-title">Time Capsule</h2>
+      <div class="capsule-grid">
+        <form id="seal-form" class="seal" autocomplete="off">
+          <h3>Seal Current Moment</h3>
+          <label for="seal-label">Label</label>
+          <input id="seal-label" name="label" type="text" maxlength="80" placeholder="e.g. Morning before rain" required>
+          <label for="seal-note">Note <span class="optional">(optional)</span></label>
+          <input id="seal-note" name="note" type="text" maxlength="200" placeholder="Window open, fan on">
+          <button type="submit" class="btn btn-primary">Save Capsule</button>
+          <p id="seal-msg" class="form-msg" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="compare">
+          <h3>Compare with the Past</h3>
+          <label for="capsule-select">Saved capsule</label>
+          <select id="capsule-select" disabled>
+            <option value="">No capsules yet</option>
+          </select>
+          <table class="cmp-table">
+            <thead>
+              <tr><th>Metric</th><th>Live Now</th><th>Capsule</th><th>Change</th></tr>
+            </thead>
+            <tbody id="cmp-body">
+              <tr><td colspan="4" class="empty">Seal a moment to start comparing.</td></tr>
+            </tbody>
+          </table>
+          <p id="cmp-note" class="cmp-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card trend" aria-labelledby="trend-title">
+      <div class="trend-head">
+        <div>
+          <h2 id="trend-title" class="section-title">Historical Trends</h2>
+          <p id="trend-sub" class="trend-sub">Live sensor history · dashed line shows selected capsule</p>
+        </div>
+        <div class="filters" role="group" aria-label="Time range">
+          <button class="filter active" data-range="1h" type="button">1H</button>
+          <button class="filter" data-range="24h" type="button">24H</button>
+          <button class="filter" data-range="all" type="button">ALL</button>
+        </div>
+      </div>
+
+      <div class="metric-tabs" role="tablist" aria-label="Select sensor graph">
+        <button class="mtab active" data-metric="temperature" type="button">Temp (°C)</button>
+        <button class="mtab" data-metric="humidity" type="button">Humidity (%)</button>
+        <button class="mtab" data-metric="light" type="button">Light (%)</button>
+        <button class="mtab" data-metric="sound" type="button">Sound (%)</button>
+      </div>
+
+      <div id="trend-stats" class="trend-stats"></div>
+
+      <div class="chart-wrap">
+        <canvas id="trend-chart" aria-label="Sensor trend chart" role="img"></canvas>
+        <p id="chart-fallback" class="empty" hidden>Chart.js could not be loaded (CDN unreachable). Live readings and capsules still work.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
